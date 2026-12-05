@@ -1,17 +1,19 @@
-import { APIError, type CollectionBeforeValidateHook } from 'payload'
+import type { CollectionBeforeValidateHook } from 'payload'
 
 import { formatSlug } from '@/fields/slug'
+import { validateRootSlug } from '@/hooks/validateRootSlug'
 import type { Article } from '@/payload-types'
 
 export const guardArticleSlugRedirects: CollectionBeforeValidateHook<Article> = async ({
   data,
   operation,
+  originalDoc,
   req,
 }) => {
   if (!data) return data
 
-  // The slug field generates a value from the title on creation. On updates,
-  // only an explicitly submitted slug can change the public URL.
+  // On create, the slug field derives an omitted slug from the title. On update,
+  // only an explicit slug changes the public URL; a title-only edit retains it.
   const rawSlug =
     operation === 'create'
       ? typeof data.slug === 'string' && data.slug.trim()
@@ -23,26 +25,15 @@ export const guardArticleSlugRedirects: CollectionBeforeValidateHook<Article> = 
         ? data.slug
         : undefined
 
-  if (typeof rawSlug !== 'string') return data
+  if (typeof rawSlug !== 'string' || !formatSlug(rawSlug)) return data
 
-  const candidateSlug = formatSlug(rawSlug)
-  if (!candidateSlug) return data
-
-  const existingRedirect = await req.payload.find({
-    collection: 'redirects',
-    where: { fromPath: { equals: `/${candidateSlug}` } },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
+  await validateRootSlug({
+    slug: rawSlug,
+    originalSlug: originalDoc?.slug,
+    operation,
     req,
+    resource: 'article',
   })
-
-  if (existingRedirect.totalDocs > 0) {
-    throw new APIError(
-      'Ese slug ya está reservado porque es la URL anterior de otro artículo. Elegí uno diferente.',
-      409,
-    )
-  }
 
   return data
 }
