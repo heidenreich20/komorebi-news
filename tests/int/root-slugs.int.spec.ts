@@ -5,8 +5,9 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import config from '@/payload.config'
-import type { Article, Author, Category, User } from '@/payload-types'
+import type { Article, Author, Category, Media, User } from '@/payload-types'
 import { validateRootSlug } from '@/hooks/validateRootSlug'
+import { lexicalBody, pngBytes } from '../helpers/articleFixtures'
 
 const password = 'test-password-123'
 const suffix = randomUUID().slice(0, 8)
@@ -15,6 +16,7 @@ let payload: Payload
 let editor: User
 let category: Category
 let author: Author
+let media: Media
 const articleIDs: number[] = []
 const categoryIDs: number[] = []
 const redirectIDs: number[] = []
@@ -27,6 +29,9 @@ const makeArticle = async (slug: string, title = `Nota ${slug}`): Promise<Articl
       slug,
       categories: [category.id],
       author: author.id,
+      excerpt: `Resumen ${slug}`,
+      body: lexicalBody(`Contenido ${slug}`),
+      featuredImage: media.id,
     } as never,
     user: editor,
     overrideAccess: false,
@@ -82,6 +87,16 @@ describe('Root slug validation', () => {
       collection: 'authors',
       data: { displayName: `Root slug author ${suffix}`, slug: `root-slugs-author-${suffix}` },
     })
+    media = await payload.create({
+      collection: 'media',
+      data: { alt: `Root slug fixture ${suffix}` },
+      file: {
+        data: pngBytes,
+        mimetype: 'image/png',
+        name: `root-slugs-${suffix}.png`,
+        size: pngBytes.length,
+      },
+    })
   })
 
   afterEach(async () => {
@@ -97,6 +112,7 @@ describe('Root slug validation', () => {
   })
 
   afterAll(async () => {
+    if (media) await payload.delete({ collection: 'media', id: media.id, overrideAccess: true })
     if (author) await payload.delete({ collection: 'authors', id: author.id, overrideAccess: true })
     if (category) await payload.delete({ collection: 'categories', id: category.id, overrideAccess: true })
     if (editor) await payload.delete({ collection: 'users', id: editor.id, overrideAccess: true })
@@ -216,5 +232,29 @@ describe('Root slug validation', () => {
       ).resolves.toBeUndefined()
     }
     expect(find).not.toHaveBeenCalled()
+  })
+
+  it('allows a Payload update that retains a legacy reserved article slug', async () => {
+    const article = await makeArticle(`legacy-${suffix}`)
+
+    // Simulate a record created before validation existed, using the test DB adapter
+    // directly so the current beforeValidate guard does not run during fixture setup.
+    await payload.db.updateOne({
+      collection: 'articles',
+      id: article.id,
+      data: { slug: 'admin' },
+    })
+
+    const updated = await payload.update({
+      collection: 'articles',
+      id: article.id,
+      data: { excerpt: `Updated legacy article ${suffix}` },
+      user: editor,
+      overrideAccess: false,
+      depth: 0,
+    })
+
+    expect(updated.slug).toBe('admin')
+    expect(updated.excerpt).toBe(`Updated legacy article ${suffix}`)
   })
 })
