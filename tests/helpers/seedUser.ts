@@ -33,6 +33,15 @@ export async function seedTestUser(): Promise<void> {
     collection: 'users',
     data: testUser,
   })
+
+  const seededUser = await payload.find({
+    collection: 'users',
+    where: { email: { equals: testUser.email } },
+    limit: 1,
+  })
+  if (seededUser.docs.length !== 1) {
+    throw new Error(`E2E user seeding failed: expected ${testUser.email} to exist after creation.`)
+  }
 }
 
 /**
