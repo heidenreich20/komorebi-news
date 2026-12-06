@@ -42,6 +42,18 @@ export async function seedTestUser(): Promise<void> {
   if (seededUser.docs.length !== 1) {
     throw new Error(`E2E user seeding failed: expected ${testUser.email} to exist after creation.`)
   }
+
+  try {
+    await payload.login({
+      collection: 'users',
+      data: { email: testUser.email, password: testUser.password },
+    })
+  } catch (error) {
+    throw new Error(
+      `E2E user was created but cannot authenticate through Payload: ${testUser.email}.`,
+      { cause: error },
+    )
+  }
 }
 
 /**
