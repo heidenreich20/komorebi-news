@@ -7,6 +7,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { env } from '@/env'
 import { getPayloadClient } from '@/lib/payload'
 import { getPublicCategories } from '@/lib/publicContent'
+import { DEFAULT_OG_IMAGE, SITE_NAME } from '@/lib/site'
 
 import './styles.css'
 
@@ -25,9 +26,10 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
-  title: { default: 'Komorebi News', template: '%s | Komorebi News' },
-  description: 'Noticias de Komorebi News.',
-  openGraph: { siteName: 'Komorebi News', locale: 'es_AR', type: 'website' },
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  description: 'Un registro continuo de curiosidades coreanas.',
+  openGraph: { siteName: SITE_NAME, locale: 'es_AR', type: 'website', images: [DEFAULT_OG_IMAGE] },
+  twitter: { card: 'summary_large_image' },
 }
 
 export const viewport: Viewport = { themeColor: '#8597ff' }

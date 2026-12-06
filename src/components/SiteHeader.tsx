@@ -1,14 +1,13 @@
 import Link from 'next/link'
 
+import { BrandLogo } from '@/components/BrandLogo'
 import type { Category } from '@/payload-types'
 
 export function SiteHeader({ categories }: { categories: Category[] }) {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link href="/" className="wordmark" aria-label="Komorebi News, inicio">
-          <b>Komorebi</b> <span>News</span>
-        </Link>
+        <BrandLogo priority />
         {categories.length > 0 && (
           <nav aria-label="Secciones">
             <ul className="nav-list">

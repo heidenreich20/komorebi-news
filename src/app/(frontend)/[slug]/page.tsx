@@ -15,6 +15,7 @@ import {
   getPublicCategoryBySlug,
   getPublicRedirect,
 } from '@/lib/publicContent'
+import { DEFAULT_OG_IMAGE, SITE_NAME } from '@/lib/site'
 import type { Author, Category, Media, Tag } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -56,10 +57,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       alternates: { canonical: `/${article.slug}` },
       openGraph: {
         type: 'article',
+        siteName: SITE_NAME,
+        locale: 'es_AR',
         title,
         description,
         publishedTime: article.publishedAt ?? undefined,
-        images: image?.url ? [{ url: image.url, alt: image.alt }] : undefined,
+        images: [image?.url ? { url: image.url, alt: image.alt } : DEFAULT_OG_IMAGE],
       },
     }
   }

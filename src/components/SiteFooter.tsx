@@ -1,14 +1,14 @@
 import Link from 'next/link'
 
+import { BrandLogo } from '@/components/BrandLogo'
+import { SITE_NAME } from '@/lib/site'
 import type { Category } from '@/payload-types'
 
 export function SiteFooter({ categories }: { categories: Category[] }) {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <p className="wordmark">
-          <b>Komorebi</b> <span>News</span>
-        </p>
+        <BrandLogo />
         {categories.length > 0 && (
           <nav aria-label="Secciones del pie">
             <ul className="footer-list">
@@ -20,7 +20,9 @@ export function SiteFooter({ categories }: { categories: Category[] }) {
             </ul>
           </nav>
         )}
-        <p className="legal">© {new Date().getFullYear()} Komorebi News</p>
+        <p className="legal">
+          © {new Date().getFullYear()} {SITE_NAME}
+        </p>
       </div>
     </footer>
   )

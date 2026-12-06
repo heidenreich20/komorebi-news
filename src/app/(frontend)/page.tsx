@@ -1,6 +1,7 @@
 import { ArticleCard } from '@/components/ArticleCard'
 import { getPayloadClient } from '@/lib/payload'
 import { getPublicArticles } from '@/lib/publicContent'
+import { SITE_NAME } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,7 +17,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1 className="sr-only">Komorebi News</h1>
+      <h1 className="sr-only">{SITE_NAME}</h1>
       {lead ? (
         <>
           <section className="hero" aria-label="Nota destacada">

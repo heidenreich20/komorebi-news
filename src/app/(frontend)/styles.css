@@ -1,4 +1,4 @@
-/* Komorebi News — brand tokens. Source of truth: docs/brand.md */
+/* K-Culture Files — brand tokens. Source of truth: docs/brand.md */
 :root {
   --celeste: #8597ff; /* primary */
   --rosita: #ff7da5;
@@ -48,8 +48,9 @@ main { min-height: 60vh; }
 /* Header */
 .site-header { border-top: 6px solid var(--celeste); border-bottom: 1px solid var(--line); background: #fff; }
 .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding-block: 1rem; }
-.wordmark { color: var(--marron); text-decoration: none; font-size: 1.75rem; line-height: 1; margin: 0; }
-.wordmark span { font-weight: 300; }
+.brand { display: inline-block; line-height: 0; border-radius: 6px; }
+.brand img { height: 3.25rem; width: auto; }
+@media (max-width: 600px) { .brand img { height: 2.75rem; } }
 .nav-list { display: flex; gap: .5rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
 .nav-list a { display: block; padding: .35rem .95rem; border-radius: 999px; background: var(--celeste-tint); color: var(--marron); font-weight: 900; font-size: .95rem; text-decoration: none; }
 .nav-list a:hover { background: var(--marron); color: #fff; }
@@ -118,12 +119,12 @@ main { min-height: 60vh; }
 .btn:hover { background: var(--gris); }
 
 /* Footer */
-.site-footer { margin-top: 4rem; background: var(--marron); color: #fff; border-top: 6px solid var(--celeste); padding-block: 2rem; }
-.site-footer .wordmark { color: #fff; }
+/* Light footer: the supplied logo has no reversed version, so it must sit on white or a light tint. */
+.site-footer { margin-top: 4rem; background: var(--celeste-tint); color: var(--gris); border-top: 6px solid var(--celeste); padding-block: 2rem; }
+.site-footer .brand img { height: 2.75rem; }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
 .footer-list { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; margin: 0; padding: 0; }
-.footer-list a { font-weight: 900; font-size: .95rem; text-decoration-color: var(--celeste); text-underline-offset: 4px; }
+.footer-list a { color: var(--marron); font-weight: 900; font-size: .95rem; text-decoration-color: var(--celeste); text-underline-offset: 4px; }
 .legal { margin: 0; font-size: .9rem; flex-basis: 100%; }
-.site-footer :focus-visible { outline-color: #fff; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
