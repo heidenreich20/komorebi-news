@@ -71,3 +71,4 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:int
+      - run: pnpm check:migrations
