@@ -64,8 +64,20 @@ const r2 =
       }
     : null
 
+const siteUrl = (() => {
+  const value = optional('SITE_URL') ?? 'http://localhost:3000'
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error()
+    return url.origin
+  } catch {
+    throw new Error('SITE_URL must be a valid http(s) URL, for example https://example.com')
+  }
+})()
+
 export const env = {
   databaseUrl,
   payloadSecret,
   r2,
+  siteUrl,
 }

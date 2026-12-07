@@ -251,17 +251,26 @@ export interface Article {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Título para buscadores. Si queda vacío, se usa el título del artículo.
+   */
+  seoTitle?: string | null;
+  /**
+   * Descripción para buscadores. Si queda vacía, se usa el resumen.
+   */
+  seoDescription?: string | null;
+  isFeatured?: boolean | null;
+  updatedAtEditorial?: string | null;
+  /**
+   * Nota pública de corrección; se muestra junto al artículo.
+   */
+  correctionNote?: string | null;
   featuredImage?: (number | null) | Media;
   categories: (number | Category)[];
   tags?: (number | Tag)[] | null;
   author: number | Author;
   editorialStatus: 'draft' | 'in_review' | 'scheduled' | 'published' | 'rejected' | 'archived';
   publishedAt?: string | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
-  isFeatured?: boolean | null;
-  updatedAtEditorial?: string | null;
-  correctionNote?: string | null;
   createdBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -476,17 +485,17 @@ export interface ArticlesSelect<T extends boolean = true> {
   slug?: T;
   excerpt?: T;
   body?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  isFeatured?: T;
+  updatedAtEditorial?: T;
+  correctionNote?: T;
   featuredImage?: T;
   categories?: T;
   tags?: T;
   author?: T;
   editorialStatus?: T;
   publishedAt?: T;
-  seoTitle?: T;
-  seoDescription?: T;
-  isFeatured?: T;
-  updatedAtEditorial?: T;
-  correctionNote?: T;
   createdBy?: T;
   updatedAt?: T;
   createdAt?: T;

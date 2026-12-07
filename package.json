@@ -1,7 +1,7 @@
 {
-  "name": "komorebi-news",
+  "name": "k-culture-files",
   "version": "1.0.0",
-  "description": "A blank template to get started with Payload 3.0",
+  "description": "K-Culture Files — an independent Spanish-language publication powered by Next.js and Payload CMS.",
   "license": "MIT",
   "type": "module",
   "scripts": {
