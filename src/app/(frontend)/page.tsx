@@ -1,59 +1,55 @@
-import { headers as getHeaders } from 'next/headers.js'
-import Image from 'next/image'
-import { getPayload } from 'payload'
-import React from 'react'
-import { fileURLToPath } from 'url'
+import { ArticleCard } from '@/components/ArticleCard'
+import { getPayloadClient } from '@/lib/payload'
+import { getPublicArticles } from '@/lib/publicContent'
+import { SITE_NAME } from '@/lib/site'
 
-import config from '@/payload.config'
-import './styles.css'
+export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const headers = await getHeaders()
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
-  const { user } = await payload.auth({ headers })
+  const payload = await getPayloadClient()
+  const [featured, latest] = await Promise.all([
+    getPublicArticles(payload, { featuredOnly: true, limit: 1 }),
+    getPublicArticles(payload, { limit: 13 }),
+  ])
 
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
+  const lead = featured.docs[0] ?? latest.docs[0]
+  const rest = latest.docs.filter((article) => article.id !== lead?.id).slice(0, 12)
 
   return (
-    <div className="home">
-      <div className="content">
-        <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-favicon.svg" />
-          <Image
-            alt="Payload Logo"
-            height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-favicon.svg"
-            width={65}
-          />
-        </picture>
-        {!user && <h1>Welcome to your new project.</h1>}
-        {user && <h1>Welcome back, {user.email}</h1>}
-        <div className="links">
-          <a
-            className="admin"
-            href={payloadConfig.routes.admin}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Go to admin panel
-          </a>
-          <a
-            className="docs"
-            href="https://payloadcms.com/docs"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Documentation
-          </a>
+    <>
+      <h1 className="sr-only">{SITE_NAME}</h1>
+      {lead ? (
+        <>
+          <section className="hero" aria-label="Nota destacada">
+            <div className="container">
+              <ArticleCard
+                article={lead}
+                variant="lead"
+                kicker={lead.isFeatured ? 'Destacada' : 'Última nota'}
+                priority
+              />
+            </div>
+          </section>
+          {rest.length > 0 && (
+            <section className="latest page-pad" aria-labelledby="ultimas">
+              <div className="container">
+                <h2 id="ultimas" className="section-title">
+                  Últimas notas
+                </h2>
+                <div className="grid">
+                  {rest.map((article) => (
+                    <ArticleCard key={article.id} article={article} />
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+        </>
+      ) : (
+        <div className="container page-pad">
+          <p className="empty">Todavía no hay notas publicadas.</p>
         </div>
-      </div>
-      <div className="footer">
-        <p>Update this page by editing</p>
-        <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
-      </div>
-    </div>
+      )}
+    </>
   )
 }
