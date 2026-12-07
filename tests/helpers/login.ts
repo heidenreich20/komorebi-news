@@ -20,7 +20,19 @@ export async function login({
 }: LoginOptions): Promise<void> {
   await page.goto(`${serverURL}/admin/login`)
 
-  await page.fill('#field-email', user.email)
+  const emailField = page.locator('#field-email')
+  try {
+    await expect(emailField).toBeVisible({ timeout: 60_000 })
+  } catch (error) {
+    const pageTitle = await page.title().catch(() => '(unavailable)')
+    const visiblePageText = await page.locator('body').innerText().catch(() => '')
+    throw new Error(
+      `Admin login form did not render. Current URL: ${page.url()}. Page title: ${pageTitle}. Visible page text: ${visiblePageText || '(empty)'}.`,
+      { cause: error },
+    )
+  }
+
+  await emailField.fill(user.email)
   await page.fill('#field-password', user.password)
 
   const loginResponsePromise = page
