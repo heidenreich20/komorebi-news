@@ -5,6 +5,7 @@ import { publiclyVisible } from '@/collections/Articles'
 const MAX_PAGE_SIZE = 50
 const DEFAULT_PAGE_SIZE = 12
 const ARTICLE_DEPTH = 2
+const MAX_SEARCH_LENGTH = 100
 
 export type PublicArticleQueryOptions = {
   page?: number
@@ -13,10 +14,46 @@ export type PublicArticleQueryOptions = {
   featuredOnly?: boolean
 }
 
+export type PublicArticleSearchOptions = {
+  query: string
+  page?: number
+  limit?: number
+}
+
 const positiveInteger = (value: number | undefined, fallback: number, max = Number.MAX_SAFE_INTEGER) =>
   typeof value === 'number' && Number.isInteger(value) && value > 0
     ? Math.min(value, max)
     : fallback
+
+/**
+ * Normalize untrusted search input before it reaches a Payload query.
+ * LIKE wildcards are treated as ordinary separators rather than operators.
+ */
+export const normalizePublicSearchQuery = (value: unknown): string => {
+  if (typeof value !== 'string') return ''
+
+  return value
+    .normalize('NFC')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/[%_]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_SEARCH_LENGTH)
+    .trim()
+}
+
+const emptyPaginatedResult = (page: number, limit: number) => ({
+  docs: [],
+  totalDocs: 0,
+  limit,
+  totalPages: 0,
+  page,
+  pagingCounter: 0,
+  hasPrevPage: false,
+  hasNextPage: false,
+  prevPage: null,
+  nextPage: null,
+})
 
 /**
  * Public read-model queries for server components and route handlers.
@@ -45,18 +82,7 @@ export async function getPublicArticles(payload: Payload, options: PublicArticle
 
     const activeCategory = category.docs[0]
     if (!activeCategory) {
-      return {
-        docs: [],
-        totalDocs: 0,
-        limit,
-        totalPages: 0,
-        page,
-        pagingCounter: 0,
-        hasPrevPage: false,
-        hasNextPage: false,
-        prevPage: null,
-        nextPage: null,
-      }
+      return emptyPaginatedResult(page, limit)
     }
 
     clauses.push({ categories: { contains: activeCategory.id } })
@@ -65,6 +91,37 @@ export async function getPublicArticles(payload: Payload, options: PublicArticle
   return payload.find({
     collection: 'articles',
     where: { and: clauses },
+    sort: '-publishedAt',
+    page,
+    limit,
+    depth: ARTICLE_DEPTH,
+    overrideAccess: false,
+  })
+}
+
+/**
+ * Search only public article titles and excerpts. The collection's public
+ * access rule remains enabled in addition to the explicit publication filter.
+ */
+export async function searchPublicArticles(payload: Payload, options: PublicArticleSearchOptions) {
+  const page = positiveInteger(options.page, 1)
+  const limit = positiveInteger(options.limit, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE)
+  const query = normalizePublicSearchQuery(options.query)
+
+  if (query.length < 2) {
+    return emptyPaginatedResult(page, limit)
+  }
+
+  return payload.find({
+    collection: 'articles',
+    where: {
+      and: [
+        publiclyVisible(),
+        {
+          or: [{ title: { like: query } }, { excerpt: { like: query } }],
+        },
+      ],
+    },
     sort: '-publishedAt',
     page,
     limit,
