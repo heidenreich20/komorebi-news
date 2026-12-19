@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import config from '@/payload.config'
 import type { Article, Author, Category, Media, User } from '@/payload-types'
+import { searchPublicArticles } from '@/lib/publicContent'
 import { lexicalBody, pngBytes } from '../helpers/articleFixtures'
 
 const password = 'test-password-123'
@@ -185,6 +186,17 @@ describe('Articles', () => {
   it('does not let a client choose createdBy', async () => {
     const created = await make(journalist, 'Autoría falsa', { createdBy: admin.id })
     expect(idOf(created.createdBy)).toBe(journalist.id)
+  })
+
+  it('searches public titles and excerpts without exposing drafts', async () => {
+    await seed('Busqueda publica de K-pop', { editorialStatus: 'published' })
+    await seed('Busqueda privada de K-pop')
+
+    const results = await searchPublicArticles(payload, { query: 'K-pop' })
+    const titles = results.docs.map((article) => article.title)
+
+    expect(titles).toContain('Busqueda publica de K-pop')
+    expect(titles).not.toContain('Busqueda privada de K-pop')
   })
 
   it('shows anonymous visitors only published or due-scheduled articles', async () => {
