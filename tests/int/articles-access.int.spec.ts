@@ -189,14 +189,20 @@ describe('Articles', () => {
   })
 
   it('searches public titles and excerpts without exposing drafts', async () => {
-    await seed('Busqueda publica de K-pop', { editorialStatus: 'published' })
-    await seed('Busqueda privada de K-pop')
+    const published = await seed('Busqueda publica de K-pop', { editorialStatus: 'published' })
+    const draft = await seed('Busqueda privada de K-pop')
 
-    const results = await searchPublicArticles(payload, { query: 'K-pop' })
-    const titles = results.docs.map((article) => article.title)
+    try {
+      const results = await searchPublicArticles(payload, { query: 'K-pop' })
+      const titles = results.docs.map((article) => article.title)
 
-    expect(titles).toContain('Busqueda publica de K-pop')
-    expect(titles).not.toContain('Busqueda privada de K-pop')
+      expect(titles).toContain('Busqueda publica de K-pop')
+      expect(titles).not.toContain('Busqueda privada de K-pop')
+    } finally {
+      // Keep this integration test isolated: the suite shares one database.
+      await payload.delete({ collection: 'articles', id: published.id, overrideAccess: true })
+      await payload.delete({ collection: 'articles', id: draft.id, overrideAccess: true })
+    }
   })
 
   it('shows anonymous visitors only published or due-scheduled articles', async () => {
